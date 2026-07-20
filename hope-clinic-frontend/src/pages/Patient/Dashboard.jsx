@@ -1,82 +1,103 @@
 import {
-  FiUser,
-  FiHeart,
   FiCalendar,
-  FiActivity,
-  FiCheckCircle,
+  FiFileText,
+  FiHeart,
+  FiUser,
+  FiHash,
 } from "react-icons/fi";
 
-function Card({ icon, label, value }) {
+export default function PatientDashboard({
+  user,
+  onNavigate,
+}) {
+  const actions = [
+    {
+      id: "appointments",
+      title: "Mes rendez-vous",
+      description:
+        "Consulter mes prochains rendez-vous.",
+      icon: FiCalendar,
+    },
+    {
+      id: "consultations",
+      title: "Mes consultations",
+      description:
+        "Voir l’historique de mes consultations.",
+      icon: FiFileText,
+    },
+    {
+      id: "pregnancy",
+      title: "Mon suivi de grossesse",
+      description:
+        "Consulter les informations liées à ma grossesse.",
+      icon: FiHeart,
+    },
+    {
+      id: "profile",
+      title: "Mon profil",
+      description:
+        "Consulter mes informations personnelles.",
+      icon: FiUser,
+    },
+  ];
+
   return (
-    <div className="stat-card">
-      <div className="stat-icon">{icon}</div>
-      <span>{label}</span>
-      <strong>{value}</strong>
-    </div>
-  );
-}
+    <section className="role-dashboard">
+      <header className="role-dashboard__header">
+        <p className="eyebrow">
+          Espace patiente
+        </p>
 
-function PatientDashboard({ patient, rdvs, setPage }) {
-  return (
-    <>
-      <section className="hero patient-hero">
-        <div>
-          <span className="eyebrow">Espace patiente</span>
+        <h1>Mon espace Hope Clinic</h1>
 
-          <h3>
-            Bonjour {patient?.firstName}, votre suivi commence ici.
-          </h3>
+        <p>
+          Retrouvez vos informations médicales et vos
+          rendez-vous.
+        </p>
+      </header>
 
-          <p>
-            {patient?.profileCompleted
-              ? `Grossesse active : ${patient.weeks} semaines.`
-              : "Complétez votre dossier médical pour activer le suivi."}
-          </p>
-
-          <div className="hero-actions">
-            <button onClick={() => setPage("profile")}>
-              <FiUser />
-              Mon profil
-            </button>
-
-            <button
-              className="white-btn"
-              onClick={() => setPage("pregnancy")}
-            >
-              <FiHeart />
-              Mon suivi
-            </button>
-          </div>
+      <article className="tracking-card">
+        <div className="tracking-card__icon">
+          <FiHash />
         </div>
-      </section>
 
-      <section className="stats-grid">
-        <Card
-          icon={<FiHeart />}
-          label="Semaines"
-          value={patient?.weeks || 0}
-        />
+        <div>
+          <span>Numéro de suivi</span>
 
-        <Card
-          icon={<FiActivity />}
-          label="Poids"
-          value={patient?.weight || "—"}
-        />
+          <strong>
+            {user?.trackingNumber ||
+              "Numéro non disponible"}
+          </strong>
+        </div>
+      </article>
 
-        <Card
-          icon={<FiCheckCircle />}
-          label="Tension"
-          value={patient?.bloodPressure || "—"}
-        />
+      <div className="dashboard-grid">
+        {actions.map(
+          ({
+            id,
+            title,
+            description,
+            icon: Icon,
+          }) => (
+            <button
+              key={id}
+              className="dashboard-action-card"
+              type="button"
+              onClick={() => onNavigate(id)}
+            >
+              <div className="dashboard-action-card__icon">
+                <Icon />
+              </div>
 
-        <Card
-          icon={<FiCalendar />}
-          label="RDV"
-          value={rdvs.filter((r) => r.patientId === patient?.id).length}
-        />
-      </section>
-    </>
+              <div>
+                <h2>{title}</h2>
+                <p>{description}</p>
+              </div>
+            </button>
+          )
+        )}
+      </div>
+    </section>
   );
 }
 
-export default PatientDashboard;

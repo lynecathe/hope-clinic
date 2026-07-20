@@ -1,53 +1,55 @@
-import { defaultUsers } from "../data/initialData";
-import {
-  getStorage,
-  setStorage,
-  STORAGE_KEYS,
-} from "../utils/storage";
+import { apiRequest } from "./api";
 
-export function initializeUsers() {
-  const users = getStorage(STORAGE_KEYS.USERS);
+const CURRENT_USER_KEY = "hopeclinic_current_user";
 
-  if (!users) {
-    setStorage(STORAGE_KEYS.USERS, defaultUsers);
-  }
-}
+export async function login(email, password) {
+  const user = await apiRequest("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({
+      email,
+      password,
+    }),
+  });
 
-export function login(email, password) {
-  const users = getStorage(STORAGE_KEYS.USERS, []);
-
-  return users.find(
-    (user) =>
-      user.email === email &&
-      user.password === password
-  );
-}
-
-export function register(user) {
-  const users = getStorage(STORAGE_KEYS.USERS, []);
-
-  const alreadyExists = users.find(
-    (u) => u.email === user.email
+  localStorage.setItem(
+    CURRENT_USER_KEY,
+    JSON.stringify(user)
   );
 
-  if (alreadyExists) {
+  return user;
+}
+
+export async function register(patientData) {
+  try {
+    const user = await apiRequest("/auth/register/patient", {
+      method: "POST",
+      body: JSON.stringify(patientData),
+    });
+
+    return {
+      success: true,
+      user,
+    };
+  } catch (error) {
     return {
       success: false,
-      message: "Cet email existe déjà.",
+      message: error.message,
     };
   }
+}
 
-  const newUser = {
-    ...user,
-    id: Date.now(),
-  };
+export function getCurrentUser() {
+  const savedUser = localStorage.getItem(CURRENT_USER_KEY);
 
-  users.push(newUser);
+  return savedUser ? JSON.parse(savedUser) : null;
+}
 
-  setStorage(STORAGE_KEYS.USERS, users);
+export function logout() {
+  localStorage.removeItem(CURRENT_USER_KEY);
+}
 
-  return {
-    success: true,
-    user: newUser,
-  };
+// Cette fonction n’est plus utile,
+// mais on la garde pour éviter de casser App.jsx.
+export function initializeUsers() {
+  return null;
 }
